@@ -40,13 +40,8 @@ func _ready() -> void:
 	var render_shader_spirv = render_shader_file.get_spirv()
 	var render_shader = rd.shader_create_from_spirv(render_shader_spirv)
 	
-	#var framebuffer_attachments:= RDAttachmentFormat.new()
-	#framebuffer_attachments.format = RenderingDevice.DATA_FORMAT_R32G32B32A32_SFLOAT
-	
-	#var framebuffer_format = rd.framebuffer_format_create([framebuffer_attachments]);
 	var framebuffer_format = rd.screen_get_framebuffer_format()
 	
-	#Code from github:
 	var pipeline_rasterization_state := RDPipelineRasterizationState.new()
 	pipeline_rasterization_state.cull_mode = RenderingDevice.POLYGON_CULL_DISABLED
 	var pipeline_multisample_state := RDPipelineMultisampleState.new()
@@ -64,9 +59,11 @@ func _ready() -> void:
 	pipeline_colorblend_state_attachment_transparent.src_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_ONE
 	pipeline_colorblend_state_attachment_transparent.dst_alpha_blend_factor = RenderingDevice.BLEND_FACTOR_ONE_MINUS_SRC_ALPHA
 	pipeline_colorblend_state_attachment_transparent.enable_blend = false
+	pipeline_colorblend_state_attachment.write_r = true
+	pipeline_colorblend_state_attachment.write_g = true
+	pipeline_colorblend_state_attachment.write_b = true
+	pipeline_colorblend_state_attachment.write_a = true
 	pipeline_colorblend_state_transparent.attachments.append(pipeline_colorblend_state_attachment_transparent)
-	
-	#Code from github end
 	
 	pipeline = rd.render_pipeline_create(render_shader,
 		framebuffer_format,
@@ -77,22 +74,16 @@ func _ready() -> void:
 		pipeline_depthstencil_state,
 		pipeline_colorblend_state_transparent)
 	
-	uniform_set = rd.uniform_set_create([], render_shader, 0)
 	return
-var uniform_set 
 
 func _process(_delta:float) -> void:
-	#if Input.is_action_pressed("enter"):
 	dispatch()
-	
-	
 	return
 
 func dispatch() -> void:
 	var drawlist = rd.draw_list_begin_for_screen()
 	
 	rd.draw_list_bind_vertex_array(drawlist, vertex_array)
-	rd.draw_list_bind_uniform_set(drawlist, uniform_set, 0)
 	rd.draw_list_bind_render_pipeline(drawlist, pipeline)
 	
 	rd.draw_list_draw_indirect(
